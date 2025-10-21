@@ -552,10 +552,19 @@
             let totalWeight = 0;
 
             criteria.forEach(criterion => {
-                const weight = parseInt(document.getElementById(`weight-${criterion.id}`).value);
+                // Only include criteria with labels
+                if (!criterion.label || criterion.label.trim() === '') return;
+
+                const weightElement = document.getElementById(`weight-${criterion.id}`);
+                if (!weightElement) return;
+
+                const weight = parseInt(weightElement.value);
                 const score = jobs[jobId].scores[criterion.id];
-                totalScore += weight * score;
-                totalWeight += weight;
+
+                if (score !== undefined) {
+                    totalScore += weight * score;
+                    totalWeight += weight;
+                }
             });
 
             return totalWeight > 0 ? (totalScore / totalWeight).toFixed(2) : 0;
