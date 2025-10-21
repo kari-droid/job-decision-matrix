@@ -71,10 +71,25 @@
 
         .criteria-item {
             display: grid;
-            grid-template-columns: 1fr 150px 80px;
+            grid-template-columns: 1fr 150px 80px 60px;
             gap: 15px;
             margin-bottom: 15px;
             align-items: center;
+        }
+
+        .delete-criteria-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background 0.3s;
+        }
+
+        .delete-criteria-btn:hover {
+            background: #c82333;
         }
 
         .criteria-item label {
@@ -358,55 +373,9 @@
             <div class="section">
                 <h2>Step 1: Set Criteria Importance (Weights)</h2>
                 <div class="criteria-setup">
-                    <p style="margin-bottom: 20px; color: #666;">Rate how important each factor is to you (1-10). Higher weights will have more impact on the final score.</p>
+                    <p style="margin-bottom: 20px; color: #666;">Rate how important each factor is to you (1-10). Higher weights will have more impact on the final score. You can edit, delete, or add custom criteria.</p>
 
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-compensation" value="Compensation & Benefits" onchange="updateCriteriaLabel('compensation', this.value)">
-                        <input type="range" id="weight-compensation" min="1" max="10" value="8" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-compensation-value">8</div>
-                    </div>
-
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-growth" value="Career Growth Potential" onchange="updateCriteriaLabel('growth', this.value)">
-                        <input type="range" id="weight-growth" min="1" max="10" value="8" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-growth-value">8</div>
-                    </div>
-
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-culture" value="Company Culture & Values" onchange="updateCriteriaLabel('culture', this.value)">
-                        <input type="range" id="weight-culture" min="1" max="10" value="7" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-culture-value">7</div>
-                    </div>
-
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-balance" value="Work-Life Balance" onchange="updateCriteriaLabel('balance', this.value)">
-                        <input type="range" id="weight-balance" min="1" max="10" value="7" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-balance-value">7</div>
-                    </div>
-
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-alignment" value="Role Alignment & Interest" onchange="updateCriteriaLabel('alignment', this.value)">
-                        <input type="range" id="weight-alignment" min="1" max="10" value="9" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-alignment-value">9</div>
-                    </div>
-
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-team" value="Team & Leadership Quality" onchange="updateCriteriaLabel('team', this.value)">
-                        <input type="range" id="weight-team" min="1" max="10" value="8" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-team-value">8</div>
-                    </div>
-
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-location" value="Location & Commute" onchange="updateCriteriaLabel('location', this.value)">
-                        <input type="range" id="weight-location" min="1" max="10" value="6" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-location-value">6</div>
-                    </div>
-
-                    <div class="criteria-item">
-                        <input type="text" class="criteria-label-input" id="label-security" value="Job Security & Stability" onchange="updateCriteriaLabel('security', this.value)">
-                        <input type="range" id="weight-security" min="1" max="10" value="7" oninput="updateWeights()">
-                        <div class="weight-value" id="weight-security-value">7</div>
-                    </div>
+                    <div id="criteria-list"></div>
                 </div>
             </div>
 
@@ -440,7 +409,7 @@
         let jobCount = 0;
         let jobs = {};
 
-        const criteria = [
+        let criteria = [
             { id: 'compensation', label: 'Compensation & Benefits' },
             { id: 'growth', label: 'Career Growth Potential' },
             { id: 'culture', label: 'Company Culture & Values' },
@@ -448,8 +417,51 @@
             { id: 'alignment', label: 'Role Alignment & Interest' },
             { id: 'team', label: 'Team & Leadership Quality' },
             { id: 'location', label: 'Location & Commute' },
-            { id: 'security', label: 'Job Security & Stability' }
+            { id: 'security', label: 'Job Security & Stability' },
+            { id: 'custom1', label: '' },
+            { id: 'custom2', label: '' },
+            { id: 'custom3', label: '' }
         ];
+
+        function renderCriteria() {
+            const criteriaList = document.getElementById('criteria-list');
+            criteriaList.innerHTML = '';
+
+            criteria.forEach((criterion, index) => {
+                const criteriaItem = document.createElement('div');
+                criteriaItem.className = 'criteria-item';
+                criteriaItem.id = `criteria-item-${criterion.id}`;
+
+                const defaultWeight = criterion.id.startsWith('custom') ? 5 :
+                    (criterion.id === 'compensation' || criterion.id === 'growth' || criterion.id === 'team' ? 8 :
+                    criterion.id === 'alignment' ? 9 :
+                    criterion.id === 'location' ? 6 : 7);
+
+                criteriaItem.innerHTML = `
+                    <input type="text" class="criteria-label-input" id="label-${criterion.id}"
+                           value="${criterion.label}"
+                           placeholder="Enter criteria name..."
+                           onchange="updateCriteriaLabel('${criterion.id}', this.value)">
+                    <input type="range" id="weight-${criterion.id}" min="1" max="10" value="${defaultWeight}" oninput="updateWeights()">
+                    <div class="weight-value" id="weight-${criterion.id}-value">${defaultWeight}</div>
+                    <button class="delete-criteria-btn" onclick="deleteCriterion('${criterion.id}')">Delete</button>
+                `;
+
+                criteriaList.appendChild(criteriaItem);
+            });
+        }
+
+        function deleteCriterion(criterionId) {
+            criteria = criteria.filter(c => c.id !== criterionId);
+
+            // Remove from all existing jobs
+            Object.keys(jobs).forEach(jobId => {
+                delete jobs[jobId].scores[criterionId];
+            });
+
+            renderCriteria();
+            updateComparison();
+        }
 
         function updateCriteriaLabel(criterionId, newLabel) {
             const criterion = criteria.find(c => c.id === criterionId);
@@ -461,8 +473,11 @@
 
         function updateWeights() {
             criteria.forEach(criterion => {
-                const value = document.getElementById(`weight-${criterion.id}`).value;
-                document.getElementById(`weight-${criterion.id}-value`).textContent = value;
+                const weightElement = document.getElementById(`weight-${criterion.id}`);
+                const valueElement = document.getElementById(`weight-${criterion.id}-value`);
+                if (weightElement && valueElement) {
+                    valueElement.textContent = weightElement.value;
+                }
             });
             updateComparison();
         }
@@ -490,15 +505,18 @@
             `;
 
             criteria.forEach(criterion => {
-                html += `
-                    <div class="rating-input">
-                        <label>${criterion.label}</label>
-                        <input type="range" id="${jobId}-${criterion.id}" min="1" max="10" value="5"
-                               oninput="updateRating('${jobId}', '${criterion.id}', this.value)">
-                        <div class="rating-value" id="${jobId}-${criterion.id}-value">5</div>
-                    </div>
-                `;
-                jobs[jobId].scores[criterion.id] = 5;
+                // Only show criteria that have labels
+                if (criterion.label && criterion.label.trim() !== '') {
+                    html += `
+                        <div class="rating-input">
+                            <label>${criterion.label}</label>
+                            <input type="range" id="${jobId}-${criterion.id}" min="1" max="10" value="5"
+                                   oninput="updateRating('${jobId}', '${criterion.id}', this.value)">
+                            <div class="rating-value" id="${jobId}-${criterion.id}-value">5</div>
+                        </div>
+                    `;
+                    jobs[jobId].scores[criterion.id] = 5;
+                }
             });
 
             html += `<div class="total-score">
@@ -591,6 +609,9 @@
             criteriaCharts.innerHTML = '';
 
             criteria.forEach(criterion => {
+                // Only show criteria that have labels
+                if (!criterion.label || criterion.label.trim() === '') return;
+
                 const chartContainer = document.createElement('div');
                 chartContainer.className = 'chart-item';
 
@@ -602,7 +623,8 @@
 
                 const weightBadge = document.createElement('span');
                 weightBadge.className = 'weight-badge';
-                const weight = document.getElementById(`weight-${criterion.id}`).value;
+                const weightElement = document.getElementById(`weight-${criterion.id}`);
+                const weight = weightElement ? weightElement.value : 5;
                 weightBadge.textContent = `Weight: ${weight}/10`;
 
                 label.appendChild(labelText);
@@ -612,7 +634,7 @@
                 chart.className = 'bar-chart';
                 chart.style.height = '150px';
 
-                const criterionScores = jobIds.map(id => jobs[id].scores[criterion.id]);
+                const criterionScores = jobIds.map(id => jobs[id].scores[criterion.id] || 5);
                 const maxCriterionScore = Math.max(...criterionScores, 1);
 
                 jobIds.forEach((jobId, index) => {
@@ -660,6 +682,9 @@
                 winnerAnnouncement.style.display = 'none';
             }
         }
+
+        // Initialize criteria display
+        renderCriteria();
 
         // Add first job by default
         addJob();
